@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "pathname"
+
 module IERS
   class Configuration
     DEFAULT_CACHE_DIR = Pathname("~/.cache/iers").expand_path

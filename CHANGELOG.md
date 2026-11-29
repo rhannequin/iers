@@ -41,6 +41,10 @@
 
 ### Fixed
 
+- `require "iers"` raised `NoMethodError` on Ruby versions before 4.0 when
+  nothing had loaded `pathname` first, as in a script run without Bundler.
+  Every file that uses `Pathname` now requires it.
+
 - `TerrestrialRotation.at` multiplied its two rotations in the wrong order,
   R3(ERA) × W instead of W × R3(ERA), which put the result up to about 1"
   away from the true rotation, depending on the size of polar motion. It now
