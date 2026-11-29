@@ -3,6 +3,7 @@
 require "net/http"
 require "uri"
 require "tempfile"
+require "pathname"
 
 module IERS
   class Downloader
