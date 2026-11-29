@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: ruby-iers
+abstract: "Access to Earth orientation parameters and time scale values from the International Earth Rotation and Reference Systems Service (IERS)."
+type: software
+authors:
+  - family-names: Hannequin
+    given-names: Rémy
+version: "0.3.1"
+license: MIT
+repository-code: "https://github.com/rhannequin/iers"
+url: "https://github.com/rhannequin/iers"
+keywords:
+  - astronomy
+  - earth-orientation
+  - time-scales
+  - iers
+  - ruby
