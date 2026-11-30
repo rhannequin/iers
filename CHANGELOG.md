@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-11-30
 
 ### Changed
 
@@ -30,6 +30,11 @@
   were updated. Pass the sources you need, e.g. `Data.update!(:finals,
   :leap_seconds)`, to keep the previous behaviour.
 
+- Refreshed the bundled `finals2000A.all` snapshot from IERS. Final values
+  now extend through 2026-11-26 (previously 2026-08-27) and predictions
+  through 2028-01-22 (previously 2027-10-24). The bundled C04 series runs
+  through 2026-10-30.
+
 ### Added
 
 - `:c04` data source, downloaded by `Data.update!` from
@@ -38,6 +43,8 @@
   `Configuration#c04_path`.
 - `Data.c04_entries` for the raw C04 series and `Data.eop_entries` for the
   series queries read from.
+- `CITATION.cff`, so GitHub shows how to cite the gem and Zenodo can
+  archive releases.
 
 ### Fixed
 

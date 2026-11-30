@@ -6,7 +6,7 @@ type: software
 authors:
   - family-names: Hannequin
     given-names: Rémy
-version: "0.3.1"
+version: "0.4.0"
 license: MIT
 repository-code: "https://github.com/rhannequin/iers"
 url: "https://github.com/rhannequin/iers"
