@@ -51,6 +51,13 @@ module Accuracy
       METHODS.keys.map { |method| check(method) }
     end
 
+    # @param name [String] a key of {.descriptions}
+    # @return [Check]
+    def check_for(name)
+      check(METHODS.keys.find { |method| "#{NAME}_#{method}" == name } ||
+        raise(KeyError, "unknown check: #{name}"))
+    end
+
     # @param method [Symbol] a key of {METHODS}
     # @return [Check]
     def check(method)

@@ -37,6 +37,16 @@ module Accuracy
       [lagint, sub_daily]
     end
 
+    # @param name [String] a key of {.descriptions}
+    # @return [Check]
+    def check_for(name)
+      case name
+      when "#{NAME}_lagint" then lagint
+      when "#{NAME}_sub_daily" then sub_daily
+      else raise KeyError, "unknown check: #{name}"
+      end
+    end
+
     # @return [Check] the default interpolation against LAGINT, the 4-point
     #   Lagrange interpolation of interp.f
     def lagint

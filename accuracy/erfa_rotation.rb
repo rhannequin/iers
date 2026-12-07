@@ -26,6 +26,14 @@ module Accuracy
       [check]
     end
 
+    # @param name [String] a key of {.descriptions}
+    # @return [Check]
+    def check_for(name)
+      raise KeyError, "unknown check: #{name}" unless name == NAME
+
+      check
+    end
+
     # @return [Check]
     def check
       differences = {

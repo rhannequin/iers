@@ -8,7 +8,7 @@ module Accuracy
 
     # @param report [Report]
     # @param comparisons [Array<Class>] classes answering +descriptions+, whose
-    #   instances answer +checks+
+    #   instances answer +check_for+ with each name of the descriptions
     def initialize(report: Report.new, comparisons: COMPARISONS)
       @report = report
       @comparisons = comparisons
@@ -34,9 +34,15 @@ module Accuracy
     private
 
     def add_checks(comparison)
-      report.add(*comparison.new.checks)
+      instance = comparison.new
     rescue => error
       comparison.descriptions.each do |name, description|
+        report.add_error(name, description, error)
+      end
+    else
+      comparison.descriptions.each do |name, description|
+        report.add(instance.check_for(name))
+      rescue => error
         report.add_error(name, description, error)
       end
     end

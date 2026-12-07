@@ -43,7 +43,7 @@ class TestAccuracyRun < Minitest::Test
     end
   end
 
-  def test_records_each_check_once_when_a_later_check_cannot_be_reported
+  def test_keeps_the_other_checks_of_a_comparison_when_one_raises
     report = Accuracy::Report.new
     checks = [check("a"), check("b", quantities: [nil])]
     comparison = comparison(%w[a b]) { checks }
@@ -55,8 +55,22 @@ class TestAccuracyRun < Minitest::Test
     entries = report.to_h[:checks]
 
     assert_equal %w[a b], entries.map { |entry| entry[:name] }
-    assert entries.all? { |entry| entry.key?(:error) }
+    refute entries.first.key?(:error)
+    assert entries.last.key?(:error)
     refute report.to_h[:complete]
+  end
+
+  def test_records_every_check_of_a_comparison_that_cannot_start
+    report = Accuracy::Report.new
+    comparison = comparison(%w[a b]) { [] }
+    comparison.define_method(:initialize) { raise IERS::Error, "no fixture" }
+
+    capture_io do
+      Accuracy::Run.new(report: report, comparisons: [comparison]).run
+    end
+
+    assert_equal ["IERS::Error: no fixture"] * 2,
+      report.to_h[:checks].map { |entry| entry[:error] }
   end
 
   def test_writes_an_incomplete_report_when_the_run_is_interrupted
@@ -146,12 +160,15 @@ class TestAccuracyRun < Minitest::Test
     comparison(names) { raise IERS::Error, "boom" }
   end
 
-  def comparison(names, &checks)
+  def comparison(names, &build)
     descriptions = names.to_h { |name| [name, "#{name} description"] }
 
     Class.new do
       define_singleton_method(:descriptions) { descriptions }
-      define_method(:checks, &checks)
+      define_method(:checks, &build)
+      define_method(:check_for) do |name|
+        checks.find { |check| check.name == name }
+      end
     end
   end
 end

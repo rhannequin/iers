@@ -84,6 +84,7 @@ class TestAccuracyReport < Minitest::Test
       path = report.write(File.join(directory, "accuracy", "report.json"))
 
       check = JSON.parse(File.read(path))["checks"].first
+
       assert_nil check["results"].first["quantities"]["era"]["max"]
     end
   end
