@@ -51,7 +51,8 @@ cached locally.
 
 ### Accuracy
 
-The gem is checked against external references in `test/references/`. The
+The gem is checked against external references. The comparisons live in
+`accuracy/` and the tests in `test/references/` enforce their tolerances. The
 reference values are generated once by the scripts in `script/references/`
 and frozen, with their provenance, in `test/fixtures/references/`.
 
@@ -97,6 +98,14 @@ included, to 5e-18 rad, and `TerrestrialRotation` matches `c2tcio` to the
 same few microarcseconds as ERA. `EarthRotationAngle` also matches all 368
 daily values of the 2026 [Connaissance des temps] table within 7.9 µas
 (RMS 3.7 µas), for a table printed to 10 µas.
+
+`rake accuracy:compare` runs the same comparisons and writes their
+statistics to `tmp/accuracy/report.json`: for each check, the largest, root
+mean square and 99th percentile differences of each quantity, next to the
+tolerances the tests enforce, and the provenance of its reference. The report
+follows the `schema_version` 1 envelope of Astronoby's: `generated_at`,
+`complete`, `subject` and `checks`. CI attaches it to every GitHub release as
+`accuracy-report.json`.
 
 These figures hold for a `Time`, `Date`, `DateTime` or `mjd:` query. A `jd:`
 Float carries a Julian Date around 2.4 million, whose resolution is about
