@@ -16,6 +16,8 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     name: Compare with the references
+    outputs:
+      report: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,6 +32,7 @@ jobs:
         env:
           ACCURACY_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Upload the report
+        id: upload
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -39,7 +42,7 @@ jobs:
 
   attach:
     needs: compare
-    if: ${{ !cancelled() && github.event_name == 'release' }}
+    if: ${{ !cancelled() && github.event_name == 'release' && needs.compare.outputs.report != '' }}
     runs-on: ubuntu-latest
     name: Attach the report to the release
     permissions:

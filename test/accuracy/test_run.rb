@@ -43,6 +43,38 @@ class TestAccuracyRun < Minitest::Test
     end
   end
 
+  def test_records_each_check_once_when_a_later_check_cannot_be_reported
+    report = Accuracy::Report.new
+    checks = [check("a"), check("b", quantities: [nil])]
+    comparison = comparison(%w[a b]) { checks }
+
+    capture_io do
+      Accuracy::Run.new(report: report, comparisons: [comparison]).run
+    end
+
+    entries = report.to_h[:checks]
+
+    assert_equal %w[a b], entries.map { |entry| entry[:name] }
+    assert entries.all? { |entry| entry.key?(:error) }
+    refute report.to_h[:complete]
+  end
+
+  def test_writes_an_incomplete_report_when_the_run_is_interrupted
+    Dir.mktmpdir do |directory|
+      report = report_in(directory)
+      interrupted = comparison(["a"]) { raise Interrupt }
+
+      out, = capture_io do
+        assert_raises(Interrupt) do
+          Accuracy::Run.new(report: report, comparisons: [interrupted]).run
+        end
+      end
+
+      assert_match(/Accuracy report written to/, out)
+      refute JSON.parse(File.read(File.join(directory, "report.json")))["complete"]
+    end
+  end
+
   def test_writes_an_incomplete_report_when_the_run_itself_fails
     Dir.mktmpdir do |directory|
       report = report_in(directory)
@@ -88,20 +120,26 @@ class TestAccuracyRun < Minitest::Test
   end
 
   def passing(name)
-    check = Accuracy::Check.new(
+    passing_check = check(name)
+    comparison([name]) { [passing_check] }
+  end
+
+  def check(name, quantities: [era([1.0])])
+    Accuracy::Check.new(
       name: name,
       description: name,
       fixture: "cdt_era",
       source: {},
       configuration: {},
-      quantities: [
-        Accuracy::Quantity.new(
-          name: :era, unit: "µas", differences: [1.0],
-          max_tolerance: 15, rms_tolerance: 8
-        )
-      ]
+      quantities: quantities
     )
-    comparison([name]) { [check] }
+  end
+
+  def era(differences)
+    Accuracy::Quantity.new(
+      name: :era, unit: "µas", differences: differences,
+      max_tolerance: 15, rms_tolerance: 8
+    )
   end
 
   def raising(*names)

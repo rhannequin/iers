@@ -17,27 +17,10 @@ module Accuracy
       @finished = false
     end
 
-    # @param check [Check]
+    # @param checks [Array<Check>]
     # @return [void]
-    def add(check)
-      @checks << {
-        name: check.name,
-        description: check.description,
-        reference: {
-          fixture: Fixture.path(check.fixture).to_s.delete_prefix("#{ROOT}/"),
-          source: check.source
-        },
-        configuration: check.configuration,
-        within_tolerance: check.within_tolerance?,
-        results: [
-          {
-            within_tolerance: check.within_tolerance?,
-            quantities: check.quantities.to_h do |quantity|
-              [quantity.name, quantity_for(quantity)]
-            end
-          }
-        ]
-      }
+    def add(*checks)
+      @checks.concat(checks.map { |check| entry_for(check) })
     end
 
     # @param name [String]
@@ -90,6 +73,27 @@ module Accuracy
 
     private
 
+    def entry_for(check)
+      {
+        name: check.name,
+        description: check.description,
+        reference: {
+          fixture: Fixture.path(check.fixture).to_s.delete_prefix("#{ROOT}/"),
+          source: check.source
+        },
+        configuration: check.configuration,
+        within_tolerance: check.within_tolerance?,
+        results: [
+          {
+            within_tolerance: check.within_tolerance?,
+            quantities: check.quantities.to_h do |quantity|
+              [quantity.name, quantity_for(quantity)]
+            end
+          }
+        ]
+      }
+    end
+
     def quantity_for(quantity)
       {
         unit: quantity.unit,
@@ -103,7 +107,7 @@ module Accuracy
     end
 
     def significant(value)
-      value && Float(format("%.6g", value))
+      Float(format("%.6g", value)) if value&.finite?
     end
 
     def commit

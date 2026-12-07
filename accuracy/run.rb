@@ -19,21 +19,22 @@ module Accuracy
     #
     # @return [Report]
     def run
+      written = false
       begin
         @comparisons.each { |comparison| add_checks(comparison) }
         report.finish
-      rescue
-        write_without_masking
-        raise
+        puts "Accuracy report written to #{report.write}"
+        written = true
+      ensure
+        write_without_masking unless written
       end
-      puts "Accuracy report written to #{report.write}"
       report
     end
 
     private
 
     def add_checks(comparison)
-      comparison.new.checks.each { |check| report.add(check) }
+      report.add(*comparison.new.checks)
     rescue => error
       comparison.descriptions.each do |name, description|
         report.add_error(name, description, error)
@@ -42,7 +43,7 @@ module Accuracy
 
     def write_without_masking
       puts "Accuracy report written to #{report.write}"
-    rescue SystemCallError, IOError => error
+    rescue => error
       warn "Could not write the accuracy report: #{error.message}"
     end
   end

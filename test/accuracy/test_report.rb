@@ -76,6 +76,18 @@ class TestAccuracyReport < Minitest::Test
     assert report.to_h[:complete]
   end
 
+  def test_writes_an_infinite_difference_as_null
+    report = Accuracy::Report.new
+    report.add(build_check([Float::INFINITY]))
+
+    Dir.mktmpdir do |directory|
+      path = report.write(File.join(directory, "accuracy", "report.json"))
+
+      check = JSON.parse(File.read(path))["checks"].first
+      assert_nil check["results"].first["quantities"]["era"]["max"]
+    end
+  end
+
   def test_writes_the_report_as_json
     report = Accuracy::Report.new
     report.add(build_check([1.0]))
