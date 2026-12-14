@@ -37,3 +37,12 @@ namespace :data do
     puts "Updated: #{result.updated_files.join(", ")}"
   end
 end
+
+namespace :accuracy do
+  desc "Compare the gem with its references and write tmp/accuracy/report.json"
+  task :compare do
+    require_relative "accuracy/all"
+
+    exit 1 unless Accuracy::Run.new.run.passed?
+  end
+end

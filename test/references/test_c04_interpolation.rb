@@ -6,16 +6,8 @@ require_relative "../support/reference_comparison"
 class TestC04Interpolation < Minitest::Test
   include ReferenceComparison
 
-  FIXTURE = ReferenceComparison.load_reference("c04_interpolation")
-  MICRO = 1e6
-  ITRF2020_POLE_FROM_MJD = 49_353.0
-
-  TOLERANCES = {
-    linear: {ut1_utc: [50, 20], x: [200, 60], y: [200, 60]},
-    lagrange_4: {ut1_utc: [60, 6], x: [120, 35], y: [120, 35]},
-    lagrange_6: {ut1_utc: [100, 7], x: [100, 30], y: [100, 30]},
-    lagrange_8: {ut1_utc: [120, 8], x: [100, 30], y: [100, 30]}
-  }.freeze
+  COMPARISON = Accuracy::C04Interpolation.new
+  FIXTURE = COMPARISON.fixture
 
   def test_the_fixture_lists_cases_and_their_daily_values
     refute_empty FIXTURE["cases"]
@@ -23,24 +15,24 @@ class TestC04Interpolation < Minitest::Test
   end
 
   def test_linear_interpolation_against_c04_at_noon
-    assert_interpolation_within(:linear, nil)
+    assert_check_within(COMPARISON.check(:linear))
   end
 
   def test_lagrange_order_4_interpolation_against_c04_at_noon
-    assert_interpolation_within(:lagrange, 4)
+    assert_check_within(COMPARISON.check(:lagrange_4))
   end
 
   def test_lagrange_order_6_interpolation_against_c04_at_noon
-    assert_interpolation_within(:lagrange, 6)
+    assert_check_within(COMPARISON.check(:lagrange_6))
   end
 
   def test_lagrange_order_8_interpolation_against_c04_at_noon
-    assert_interpolation_within(:lagrange, 8)
+    assert_check_within(COMPARISON.check(:lagrange_8))
   end
 
   def test_the_default_lagrange_beats_linear_on_ut1
-    linear = summarize(differences(:linear, nil)[:ut1_utc])
-    lagrange = summarize(differences(:lagrange, 4)[:ut1_utc])
+    linear = summarize(COMPARISON.differences(:linear, nil)[:ut1_utc])
+    lagrange = summarize(COMPARISON.differences(:lagrange, 4)[:ut1_utc])
 
     assert_operator lagrange[:rms], :<, linear[:rms] / 2
   end
@@ -58,40 +50,6 @@ class TestC04Interpolation < Minitest::Test
 
         assert_in_delta ut1_utc, actual, 60e-6, "UT1-UTC at MJD #{mjd}"
       end
-    end
-  end
-
-  private
-
-  def assert_interpolation_within(interpolation, order)
-    name = order ? :"#{interpolation}_#{order}" : interpolation
-    results = differences(interpolation, order)
-
-    TOLERANCES.fetch(name).each do |quantity, (max, rms)|
-      assert_differences_within(
-        results.fetch(quantity),
-        max: max, rms: rms,
-        label: "#{name} #{quantity}",
-        unit: (quantity == :ut1_utc) ? "us" : "uas"
-      )
-    end
-  end
-
-  def differences(interpolation, order)
-    with_finals(FIXTURE["c04_0h"], lagrange_order: order) do
-      results = {ut1_utc: [], x: [], y: []}
-
-      FIXTURE["cases"].each do |mjd, x, y, ut1_utc|
-        ut1 = IERS::UT1.at(mjd: mjd, interpolation: interpolation)
-        results[:ut1_utc] << (ut1.ut1_utc - ut1_utc) * MICRO
-        next if mjd < ITRF2020_POLE_FROM_MJD
-
-        pm = IERS::PolarMotion.at(mjd: mjd, interpolation: interpolation)
-        results[:x] << (pm.x - x) * MICRO
-        results[:y] << (pm.y - y) * MICRO
-      end
-
-      results
     end
   end
 end

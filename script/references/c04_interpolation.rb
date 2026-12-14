@@ -3,7 +3,7 @@
 require "json"
 require "tmpdir"
 require_relative "../../lib/iers"
-require_relative "../../test/support/finals_file"
+require_relative "../../accuracy/finals_file"
 require_relative "c04"
 require_relative "stats"
 
