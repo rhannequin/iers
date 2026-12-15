@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1 - 2026-12-15
+
+### Changed
+
+- Refreshed the bundled C04 series from IERS. It now runs through 2026-11-01
+  (previously 2026-10-30).
+
+### Added
+
+- `rake accuracy:compare` writes `tmp/accuracy/report.json`, with the
+  count, largest, RMS and 99th percentile differences from each reference:
+  C04 at noon for each interpolation method, the IERS `interp.f` routine,
+  ERFA's rotation routines and the Connaissance des temps. The Accuracy
+  workflow attaches it to each GitHub release as `accuracy-report.json`,
+  and https://accuracy.siderealcode.net/iers/ shows it. The comparisons
+  live in `accuracy/`, outside the gem.
+
 ## 0.4.0 - 2026-11-30
 
 ### Changed
